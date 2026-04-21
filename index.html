@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Okta's Daily Fit & Diet</title>
+    <!-- Google Fonts: Quicksand for soft aesthetic -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        softpink: '#ffd1dc',
+                        softblue: '#aec6cf',
+                        softgreen: '#b7e4c7',
+                        softpeach: '#fbc4ab',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Styles for Glassmorphism & Animations */
+        body {
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            background-attachment: fixed;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+        }
+        .animated-bg {
+            background: linear-gradient(-45deg, #ffd1dc, #aec6cf, #b7e4c7, #fbc4ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Checkbox animation */
+        .workout-checkbox:checked + label {
+            text-decoration: line-through;
+            color: #94a3b8;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="animated-bg min-h-screen text-slate-700 font-sans pb-10">
+
+    <!-- Main Container -->
+    <div class="max-w-lg mx-auto pt-8 px-4 sm:px-6">
+        
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-slate-800 drop-shadow-sm tracking-tight mb-1">Halo, Okta! ✨</h1>
+            <p class="text-sm font-medium text-slate-600" id="current-date">Memuat tanggal...</p>
+        </header>
+
+        <!-- 1. Calorie Goal / Progress Section -->
+        <section class="glass-card rounded-3xl p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold flex items-center gap-2">
+                    <i class="ph-fill ph-fire text-softpeach text-2xl"></i> Target Kalori
+                </h2>
+                <button onclick="toggleCalculator()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full font-semibold transition">Hitung Ulang</button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mb-2 flex justify-between text-sm font-semibold">
+                <span id="cal-consumed" class="text-teal-600">0 kcal</span>
+                <span id="cal-goal" class="text-slate-400">/ 2000 kcal</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-3.5 mb-1 overflow-hidden shadow-inner">
+                <div id="cal-progress-bar" class="bg-gradient-to-r from-softblue to-softgreen h-3.5 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+            </div>
+            <p class="text-xs text-center text-slate-500 mt-2" id="cal-message">Tetap semangat menjaga pola makan!</p>
+
+            <!-- Hidden Calculator Form -->
+            <div id="calculator-form" class="hidden mt-6 pt-4 border-t border-slate-200/50">
+                <h3 class="font-medium text-sm mb-3">Kalkulator Kebutuhan Kalori</h3>
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Gender</label>
+                        <select id="calc-gender" class="w-full mt-1 bg-white border-0 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-softblue outline-none shadow-sm">
+                            <option value="F">Perempuan</option>
+                            <option value="M">Laki-laki</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Umur (thn)</label>
+                        <input type="number" id="calc-age" class="w-full mt-1 bg-white border-0 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-softblue outline-none shadow-sm" placeholder="20">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Berat (kg)</label>
+                        <input type="number" id="calc-weight" class="w-full mt-1 bg-white border-0 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-softblue outline-none shadow-sm" placeholder="50">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500">Tinggi (cm)</label>
+                        <input type="number" id="calc-height" class="w-full mt-1 bg-white border-0 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-softblue outline-none shadow-sm" placeholder="160">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="text-xs font-semibold text-slate-500">Tingkat Aktivitas</label>
+                    <select id="calc-activity" class="w-full mt-1 bg-white border-0 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-softblue outline-none shadow-sm">
+                        <option value="1.2">Jarang olahraga</option>
+                        <option value="1.375">Ringan (1-3 hari/minggu)</option>
+                        <option value="1.55">Sedang (3-5 hari/minggu)</option>
+                        <option value="1.725">Aktif (6-7 hari/minggu)</option>
+                    </select>
+                </div>
+                <button onclick="calculateCalories()" class="w-full bg-slate-800 text-white rounded-xl py-2.5 text-sm font-semibold hover:bg-slate-700 transition shadow-md">Simpan Target</button>
+            </div>
+        </section>
+
+        <!-- 2. Meals Section -->
+        <section class="glass-card rounded-3xl p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                <i class="ph-fill ph-fork-knife text-softblue text-2xl"></i> Jadwal Makan
+            </h2>
+            
+            <!-- Add Meal Form -->
+            <form id="meal-form" class="flex gap-2 mb-6">
+                <select id="meal-time" class="bg-white/80 border-0 rounded-xl px-2 py-2 text-sm focus:ring-2 focus:ring-softblue outline-none shadow-sm flex-shrink-0" required>
+                    <option value="pagi">Pagi</option>
+                    <option value="siang">Siang</option>
+                    <option value="malam">Malam</option>
+                </select>
+                <input type="text" id="meal-name" placeholder="Nama makanan..." class="flex-grow bg-white/80 border-0 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-softblue outline-none shadow-sm" required>
+                <input type="number" id="meal-cal" placeholder="Kcal" class="w-20 bg-white/80 border-0 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-softblue outline-none shadow-sm" required>
+                <button type="submit" class="bg-softblue hover:bg-blue-300 text-slate-800 rounded-xl px-3 py-2 transition shadow-sm flex items-center justify-center">
+                    <i class="ph ph-plus font-bold"></i>
+                </button>
+            </form>
+
+            <!-- Meals Lists -->
+            <div class="space-y-4">
+                <!-- Pagi -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-500 mb-2 flex items-center gap-1"><i class="ph-fill ph-sun-horizon text-yellow-500"></i> Pagi</h3>
+                    <ul id="list-pagi" class="space-y-2"></ul>
+                </div>
+                <!-- Siang -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-500 mb-2 flex items-center gap-1"><i class="ph-fill ph-sun text-orange-400"></i> Siang</h3>
+                    <ul id="list-siang" class="space-y-2"></ul>
+                </div>
+                <!-- Malam -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-500 mb-2 flex items-center gap-1"><i class="ph-fill ph-moon-stars text-indigo-400"></i> Malam</h3>
+                    <ul id="list-malam" class="space-y-2"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Workout Section -->
+        <section class="glass-card rounded-3xl p-6">
+            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                <i class="ph-fill ph-sneaker-move text-softpink text-2xl"></i> Jadwal Olahraga
+            </h2>
+
+            <!-- Add Workout Form -->
+            <form id="workout-form" class="flex gap-2 mb-5">
+                <input type="time" id="workout-time" class="bg-white/80 border-0 rounded-xl px-2 py-2 text-sm focus:ring-2 focus:ring-softpink outline-none shadow-sm flex-shrink-0" required>
+                <input type="text" id="workout-name" placeholder="Jenis olahraga..." class="flex-grow bg-white/80 border-0 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-softpink outline-none shadow-sm" required>
+                <button type="submit" class="bg-softpink hover:bg-pink-300 text-slate-800 rounded-xl px-3 py-2 transition shadow-sm flex items-center justify-center">
+                    <i class="ph ph-plus font-bold"></i>
+                </button>
+            </form>
+
+            <!-- Workout List -->
+            <ul id="workout-list" class="space-y-3">
+                <!-- Items will be generated here -->
+            </ul>
+        </section>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State Management
+        let appData = {
+            calorieGoal: 2000,
+            meals: [], // { id, time, name, cal }
+            workouts: [] // { id, time, name, done }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set Date
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', dateOptions);
+
+            // Load Data from LocalStorage
+            const savedData = localStorage.getItem('oktaFitData');
+            if (savedData) {
+                appData = JSON.parse(savedData);
+            }
+
+            renderAll();
+        });
+
+        // Save Data
+        function saveData() {
+            localStorage.setItem('oktaFitData', JSON.stringify(appData));
+            updateProgress();
+        }
+
+        // --- CALORIE CALCULATOR LOGIC ---
+        function toggleCalculator() {
+            const form = document.getElementById('calculator-form');
+            form.classList.toggle('hidden');
+        }
+
+        function calculateCalories() {
+            const gender = document.getElementById('calc-gender').value;
+            const age = parseInt(document.getElementById('calc-age').value);
+            const weight = parseFloat(document.getElementById('calc-weight').value);
+            const height = parseFloat(document.getElementById('calc-height').value);
+            const activity = parseFloat(document.getElementById('calc-activity').value);
+
+            if (!age || !weight || !height) {
+                alert("Mohon isi semua data (umur, berat, tinggi) dengan benar ya, Okta!");
+                return;
+            }
+
+            // Rumus Mifflin-St Jeor
+            let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+            bmr = gender === 'M' ? bmr + 5 : bmr - 161;
+
+            const tdee = Math.round(bmr * activity);
+            
+            appData.calorieGoal = tdee;
+            saveData();
+            toggleCalculator();
+            
+            // Show cute alert
+            alert(`Selesai! Target kalori harianmu sekarang adalah ${tdee} kcal. Semangat Okta! 💖`);
+        }
+
+        // --- MEALS LOGIC ---
+        document.getElementById('meal-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const time = document.getElementById('meal-time').value;
+            const name = document.getElementById('meal-name').value;
+            const cal = parseInt(document.getElementById('meal-cal').value);
+
+            const newMeal = {
+                id: Date.now().toString(),
+                time: time,
+                name: name,
+                cal: cal
+            };
+
+            appData.meals.push(newMeal);
+            saveData();
+            
+            // Reset form
+            document.getElementById('meal-name').value = '';
+            document.getElementById('meal-cal').value = '';
+            
+            renderMeals();
+        });
+
+        function deleteMeal(id) {
+            appData.meals = appData.meals.filter(m => m.id !== id);
+            saveData();
+            renderMeals();
+        }
+
+        function renderMeals() {
+            const containerPagi = document.getElementById('list-pagi');
+            const containerSiang = document.getElementById('list-siang');
+            const containerMalam = document.getElementById('list-malam');
+
+            containerPagi.innerHTML = ''; containerSiang.innerHTML = ''; containerMalam.innerHTML = '';
+            
+            const emptyState = `<li class="text-xs text-slate-400 italic">Belum ada makanan dicatat.</li>`;
+
+            let hasPagi = false, hasSiang = false, hasMalam = false;
+
+            appData.meals.forEach(meal => {
+                const li = document.createElement('li');
+                li.className = "flex justify-between items-center bg-white/50 px-3 py-2 rounded-xl shadow-sm border border-white/60";
+                li.innerHTML = `
+                    <div class="flex flex-col">
+                        <span class="text-sm font-medium text-slate-700">${meal.name}</span>
+                        <span class="text-xs font-semibold text-softblue">${meal.cal} kcal</span>
+                    </div>
+                    <button onclick="deleteMeal('${meal.id}')" class="text-slate-400 hover:text-red-400 transition p-1">
+                        <i class="ph ph-trash text-lg"></i>
+                    </button>
+                `;
+
+                if(meal.time === 'pagi') { containerPagi.appendChild(li); hasPagi = true; }
+                else if(meal.time === 'siang') { containerSiang.appendChild(li); hasSiang = true; }
+                else if(meal.time === 'malam') { containerMalam.appendChild(li); hasMalam = true; }
+            });
+
+            if(!hasPagi) containerPagi.innerHTML = emptyState;
+            if(!hasSiang) containerSiang.innerHTML = emptyState;
+            if(!hasMalam) containerMalam.innerHTML = emptyState;
+
+            updateProgress();
+        }
+
+        // --- WORKOUT LOGIC ---
+        document.getElementById('workout-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const time = document.getElementById('workout-time').value;
+            const name = document.getElementById('workout-name').value;
+
+            const newWorkout = {
+                id: Date.now().toString(),
+                time: time,
+                name: name,
+                done: false
+            };
+
+            // Sort before saving
+            appData.workouts.push(newWorkout);
+            appData.workouts.sort((a, b) => a.time.localeCompare(b.time));
+            
+            saveData();
+            
+            document.getElementById('workout-time').value = '';
+            document.getElementById('workout-name').value = '';
+            
+            renderWorkouts();
+        });
+
+        function toggleWorkout(id) {
+            const workout = appData.workouts.find(w => w.id === id);
+            if(workout) {
+                workout.done = !workout.done;
+                saveData();
+            }
+        }
+
+        function deleteWorkout(id) {
+            appData.workouts = appData.workouts.filter(w => w.id !== id);
+            saveData();
+            renderWorkouts();
+        }
+
+        function renderWorkouts() {
+            const container = document.getElementById('workout-list');
+            container.innerHTML = '';
+
+            if(appData.workouts.length === 0) {
+                container.innerHTML = `<li class="text-sm text-center text-slate-400 italic py-4">Belum ada jadwal olahraga hari ini. Yuk gerak! 🏃‍♀️</li>`;
+                return;
+            }
+
+            appData.workouts.forEach(workout => {
+                const li = document.createElement('li');
+                li.className = "flex justify-between items-center bg-white/50 px-4 py-3 rounded-2xl shadow-sm border border-white/60 transition hover:bg-white/70";
+                
+                const isChecked = workout.done ? 'checked' : '';
+                
+                li.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="relative flex items-center justify-center">
+                            <input type="checkbox" id="w-${workout.id}" class="workout-checkbox w-5 h-5 accent-softpink cursor-pointer rounded-md" ${isChecked} onchange="toggleWorkout('${workout.id}')">
+                        </div>
+                        <label for="w-${workout.id}" class="flex flex-col cursor-pointer select-none">
+                            <span class="text-sm font-bold text-slate-700">${workout.name}</span>
+                            <span class="text-xs font-semibold text-slate-400 flex items-center gap-1"><i class="ph ph-clock"></i> ${workout.time}</span>
+                        </label>
+                    </div>
+                    <button onclick="deleteWorkout('${workout.id}')" class="text-slate-400 hover:text-red-400 transition p-2">
+                        <i class="ph ph-trash text-lg"></i>
+                    </button>
+                `;
+                container.appendChild(li);
+            });
+        }
+
+        // --- PROGRESS BAR LOGIC ---
+        function updateProgress() {
+            const totalConsumed = appData.meals.reduce((sum, meal) => sum + meal.cal, 0);
+            const goal = appData.calorieGoal;
+            
+            document.getElementById('cal-consumed').textContent = `${totalConsumed} kcal`;
+            document.getElementById('cal-goal').textContent = `/ ${goal} kcal`;
+
+            let percentage = (totalConsumed / goal) * 100;
+            if(percentage > 100) percentage = 100; // Cap at 100% for visual width
+
+            const bar = document.getElementById('cal-progress-bar');
+            bar.style.width = `${percentage}%`;
+
+            // Change color contextually
+            if(totalConsumed > goal) {
+                bar.className = "bg-red-400 h-3.5 rounded-full transition-all duration-700 ease-out";
+                document.getElementById('cal-message').textContent = "Oops! Kalori sudah melebihi target hari ini 😅";
+                document.getElementById('cal-message').className = "text-xs text-center text-red-500 font-medium mt-2";
+            } else {
+                bar.className = "bg-gradient-to-r from-softblue to-softgreen h-3.5 rounded-full transition-all duration-700 ease-out";
+                document.getElementById('cal-message').textContent = "Tetap semangat menjaga pola makan sehat! 🥑";
+                document.getElementById('cal-message').className = "text-xs text-center text-slate-500 mt-2";
+            }
+        }
+
+        // Render everything on load
+        function renderAll() {
+            renderMeals();
+            renderWorkouts();
+            updateProgress();
+        }
+    </script>
+</body>
+</html>
